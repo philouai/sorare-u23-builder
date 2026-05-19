@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorare U23 Lineup Builder — philoudubai</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F4B942;
+    --gold-light: #FFD97D;
+    --gold-dark: #C8922A;
+    --bg: #0D0D0F;
+    --bg2: #141417;
+    --bg3: #1C1C21;
+    --bg4: #242429;
+    --border: rgba(244,185,66,0.15);
+    --border2: rgba(255,255,255,0.06);
+    --text: #F0EEE8;
+    --text2: #9B9890;
+    --text3: #5A5855;
+    --green: #4CAF7D;
+    --red: #E05656;
+    --blue: #5B9CF6;
+    --purple: #A78BFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* Header */
+  header {
+    background: linear-gradient(180deg, rgba(244,185,66,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 36px; height: 36px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: #000; }
+  .logo h1 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: var(--gold); }
+  .logo span { font-size: 12px; color: var(--text2); letter-spacing: 1px; display: block; margin-top: -4px; }
+  .gw-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; font-size: 12px; color: var(--text2); font-family: 'DM Mono', monospace; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 2px; padding: 20px 32px 0; border-bottom: 1px solid var(--border2); }
+  .tab { padding: 10px 20px; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text3); transition: all 0.2s; }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* Main layout */
+  .main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* Section */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Analyze button */
+  .analyze-bar {
+    background: linear-gradient(135deg, var(--bg3), var(--bg4));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .analyze-bar p { font-size: 13px; color: var(--text2); max-width: 500px; line-height: 1.6; }
+  .analyze-bar strong { color: var(--text); }
+  .btn-analyze {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-analyze:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Progress */
+  .progress-bar { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; display: none; }
+  .progress-label { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+  .progress-track { background: var(--bg4); border-radius: 4px; height: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius: 4px; transition: width 0.5s ease; width: 0%; }
+  .progress-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .progress-step { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--bg4); color: var(--text3); }
+  .progress-step.done { background: rgba(76,175,125,0.15); color: var(--green); }
+  .progress-step.active { background: rgba(244,185,66,0.15); color: var(--gold); }
+
+  /* Cards grid */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .player-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .player-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .player-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .player-card:hover::before { opacity: 1; }
+  .player-card.selected { border-color: var(--gold); background: rgba(244,185,66,0.05); }
+  .player-card.selected::before { opacity: 1; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .card-score { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); }
+  .card-meta { font-size: 11px; color: var(--text3); margin-bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .tag-pos { background: rgba(91,156,246,0.15); color: var(--blue); }
+  .tag-gk { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .tag-fw { background: rgba(224,86,86,0.15); color: var(--red); }
+  .tag-mf { background: rgba(244,185,66,0.15); color: var(--gold); }
+  .tag-df { background: rgba(76,175,125,0.15); color: var(--green); }
+  .tag-rarity { background: var(--bg4); color: var(--text2); }
+  .card-analysis { margin-top: 10px; font-size: 12px; color: var(--text2); line-height: 1.5; border-top: 1px solid var(--border2); padding-top: 10px; display: none; }
+  .card-analysis.visible { display: block; }
+  .form-dots { display: flex; gap: 3px; margin-top: 6px; }
+  .form-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .form-dot.good { background: var(--green); }
+  .form-dot.avg { background: var(--gold); }
+  .form-dot.bad { background: var(--red); }
+  .form-dot.unknown { background: var(--text3); }
+  .fixture-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-top: 6px; }
+  .fixture-easy { background: rgba(76,175,125,0.15); color: var(--green); }
+  .fixture-medium { background: rgba(244,185,66,0.15); color: var(--gold); }
+  .fixture-hard { background: rgba(224,86,86,0.15); color: var(--red); }
+
+  /* Lineup builder */
+  .lineup-container { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+  .pitch {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    min-height: 520px;
+  }
+  .pitch-bg {
+    position: absolute; inset: 0;
+    background: 
+      linear-gradient(180deg, rgba(76,175,125,0.03) 0%, rgba(76,175,125,0.06) 50%, rgba(76,175,125,0.03) 100%);
+  }
+  .pitch-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(76,175,125,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(76,175,125,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .pitch-content { position: relative; z-index: 1; padding: 24px; }
+  .formation-selector { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .formation-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); font-size: 13px; cursor: pointer; transition: all 0.2s; font-family: 'DM Mono', monospace; }
+  .formation-btn:hover { border-color: var(--border); color: var(--text); }
+  .formation-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(244,185,66,0.08); }
+  .pitch-rows { display: flex; flex-direction: column; gap: 16px; }
+  .pitch-row { display: flex; justify-content: center; gap: 12px; }
+  .slot {
+    width: 80px; text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .slot-circle {
+    width: 56px; height: 56px; border-radius: 50%; border: 2px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 6px;
+    font-size: 10px; color: var(--text3);
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+  }
+  .slot:hover .slot-circle { border-color: var(--gold); color: var(--gold); }
+  .slot.filled .slot-circle {
+    border: 2px solid var(--gold);
+    background: rgba(244,185,66,0.1);
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .slot-name { font-size: 10px; color: var(--text3); line-height: 1.2; }
+  .slot.filled .slot-name { color: var(--text2); }
+  .slot-score { font-family: 'Bebas Neue', sans-serif; font-size: 14px; color: var(--gold); }
+
+  /* Side panel */
+  .side-panel { display: flex; flex-direction: column; gap: 16px; }
+  .panel-card { background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 16px; }
+  .panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; color: var(--gold); margin-bottom: 12px; }
+  .top-player { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border2); }
+  .top-player:last-child { border-bottom: none; }
+  .top-rank { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--text3); width: 24px; }
+  .top-info { flex: 1; }
+  .top-name { font-size: 13px; font-weight: 500; }
+  .top-meta { font-size: 11px; color: var(--text3); }
+  .top-score { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); }
+
+  /* Filters */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-chip { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--text3); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+  .filter-chip:hover { color: var(--text2); border-color: var(--border); }
+  .filter-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(244,185,66,0.08); }
+
+  /* Score display */
+  .lineup-score { background: linear-gradient(135deg, var(--bg3), var(--bg4)); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 16px; }
+  .lineup-score-val { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--gold); line-height: 1; }
+  .lineup-score-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .score-breakdown { display: flex; justify-content: center; gap: 16px; margin-top: 12px; }
+  .score-item { text-align: center; }
+  .score-item-val { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--text); }
+  .score-item-label { font-size: 10px; color: var(--text3); }
+
+  /* Suggest button */
+  .btn-suggest {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-suggest:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-suggest:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* AI analysis box */
+  .ai-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; display: none; }
+  .ai-box.visible { display: block; }
+  .ai-box-title { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .ai-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(1.3); } }
+  .ai-text { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .ai-text strong { color: var(--text); }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 48px; color: var(--text3); font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* Loading spinner */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  .notify { position: fixed; bottom: 24px; right: 24px; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--text); z-index: 100; transform: translateY(20px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+  .notify.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .lineup-container { grid-template-columns: 1fr; }
+    header { padding: 16px; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">S</div>
+    <div>
+      <h1>SORARE U23</h1>
+      <span>LINEUP BUILDER — PHILOUDUBAI</span>
+    </div>
+  </div>
+  <div class="gw-badge" id="gw-label">GAMEWEEK — LOADING</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('lineup')">⚽ Lineup Builder</div>
+  <div class="tab" onclick="switchTab('collection')">🗃 My Collection</div>
+  <div class="tab" onclick="switchTab('performers')">📈 Top Performers</div>
+</div>
+
+<div class="main">
+
+  <!-- LINEUP TAB -->
+  <div class="section active" id="tab-lineup">
+    <div class="analyze-bar">
+      <p><strong>Step 1 — Quick Scan</strong> (instant)<br>Ranks all your U23 players by Sorare score + position depth. No web search needed.</p>
+      <button class="btn-analyze" id="btn-analyze" onclick="runQuickScan()">
+        ⚡ QUICK SCAN
+      </button>
+    </div>
+
+    <div class="analyze-bar" id="deep-dive-bar" style="display:none; background: linear-gradient(135deg, rgba(76,175,125,0.05), rgba(76,175,125,0.02)); border-color: rgba(76,175,125,0.2);">
+      <p><strong>Step 2 — Deep Dive</strong> (AI + web search)<br>Analyzes your <span id="lineup-count">selected</span> lineup players for form, injuries, fixtures &amp; starting probability. Takes ~10 seconds.</p>
+      <button class="btn-analyze" id="btn-deep" onclick="runDeepDive()" style="background: var(--green); color:#fff;">
+        <span class="spinner" style="display:none;border-color:rgba(255,255,255,0.3);border-top-color:#fff;" id="deep-spinner"></span>
+        🔍 DEEP DIVE LINEUP
+      </button>
+    </div>
+
+    <div class="progress-bar" id="progress-bar">
+      <div class="progress-label" id="progress-label">Searching player data...</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-steps" id="progress-steps"></div>
+    </div>
+
+    <div class="ai-box" id="ai-summary">
+      <div class="ai-box-title"><div class="ai-pulse"></div> AI GAMEWEEK SUMMARY</div>
+      <div class="ai-text" id="ai-summary-text"></div>
+    </div>
+
+    <div class="lineup-container">
+      <div>
+        <div class="pitch">
+          <div class="pitch-bg"></div>
+          <div class="pitch-lines"></div>
+          <div class="pitch-content">
+            <div class="formation-selector" id="formation-selector"></div>
+            <div class="pitch-rows" id="pitch-rows"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="lineup-score">
+          <div class="lineup-score-val" id="lineup-score-val">--</div>
+          <div class="lineup-score-label">PROJECTED LINEUP SCORE</div>
+          <div class="score-breakdown">
+            <div class="score-item"><div class="score-item-val" id="score-form">--</div><div class="score-item-label">LIKELY START</div></div>
+            <div class="score-item"><div class="score-item-val" id="score-fixture">--</div><div class="score-item-label">EASY FIXTURE</div></div>
+            <div class="score-item"><div class="score-item-val" id="score-chem">--</div><div class="score-item-label">SAME CLUB</div></div>
+          </div>
+        </div>
+        <button class="btn-suggest" id="btn-suggest" onclick="suggestLineup()" disabled>
+          ✨ SUGGEST BEST LINEUP
+        </button>
+        <div class="panel-card">
+          <div class="panel-title">🔥 BEST PICKS THIS GW</div>
+          <div id="best-picks-list"><div class="empty" style="padding:16px;"><div style="font-size:20px;">⚡</div>Run analysis first</div></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title">⚠️ AVOID THIS GW</div>
+          <div id="avoid-list"><div class="empty" style="padding:16px;"><div style="font-size:20px;">⚡</div>Run analysis first</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION TAB -->
+  <div class="section" id="tab-collection">
+    <div class="filter-row" id="collection-filters"></div>
+    <div class="cards-grid" id="collection-grid"></div>
+  </div>
+
+  <!-- PERFORMERS TAB -->
+  <div class="section" id="tab-performers">
+    <div class="panel-card" style="margin-bottom:16px;">
+      <div class="panel-title">📈 TOP 10 RECENT PERFORMERS (by Sorare score)</div>
+      <div id="top-performers-list"></div>
+    </div>
+    <div class="panel-card">
+      <div class="panel-title">🌟 TOP 10 RECOMMENDED FOR THIS GAMEWEEK</div>
+      <div id="gw-recommended-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notify" id="notify"></div>
+
+<script>
+// ============================================================
+// PLAYER DATABASE — updated May 2026
+// U23 = born on or after July 1 2003 (age ≤ 22 on July 1 2026,
+//        OR born between Jan 1–Jun 30 2003, turning 23 before July 1)
+// dob field used for precise calculation; age = current age May 2026
+// ============================================================
+const PLAYERS = [
+  // GK
+  // Samuel Soares b.Jun 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Samuel Soares", pos: "GK", age: 23, club: "Benfica", country: "POR", score: 63, rarity: "limited", u23: true },
+  // Matvey Safonov b.Mar 2002 → 24 on Jul 1 → NOT U23 ❌
+  { name: "Matvey Safonov", pos: "GK", age: 24, club: "PSG", country: "RUS", score: 53, rarity: "rare", u23: false },
+  // Jesús Owono b.Sep 2003 → 22 on Jul 1 → U23 ✅
+  { name: "Jesús Owono", pos: "GK", age: 22, club: "Getafe", country: "GNQ", score: 56, rarity: "rare", u23: true },
+  // Nikolas Polster b.Jan 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Nikolas Polster", pos: "GK", age: 23, club: "LASK", country: "AUT", score: 53, rarity: "rare", u23: true },
+  // Anatolii Trubin b.Aug 2001 → 24 on Jul 1 → NOT U23 ❌
+  { name: "Anatolii Trubin", pos: "GK", age: 24, club: "Benfica", country: "UKR", score: 50, rarity: "limited", u23: false },
+  // Rome-Jayden Owusu-Oduro b.May 2006 → 20 → U23 ✅
+  { name: "Rome-Jayden Owusu-Oduro", pos: "GK", age: 20, club: "AZ Alkmaar", country: "NLD", score: 47, rarity: "rare", u23: true },
+  // Lukas Gütlbauer b.Apr 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Lukas Gütlbauer", pos: "GK", age: 23, club: "LASK", country: "AUT", score: 42, rarity: "rare", u23: true },
+  // Davy Roef b.Feb 1997 → 29 → NOT U23 ❌
+  { name: "Davy Roef", pos: "GK", age: 29, club: "Gent", country: "BEL", score: 53, rarity: "limited", u23: false },
+  // Patrick Zubczuk b.Jun 2000 → 25 → NOT U23 ❌
+  { name: "Patrick Zubczuk", pos: "GK", age: 25, club: "Cienciano", country: "PER", score: 41, rarity: "rare", u23: false },
+  // Diant Ramaj b.Aug 2003 → 22 → U23 ✅
+  { name: "Diant Ramaj", pos: "GK", age: 22, club: "Ajax", country: "GER", score: 41, rarity: "rare", u23: true },
+  // Mike Penders b.May 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Mike Penders", pos: "GK", age: 23, club: "Chelsea", country: "BEL", score: 53, rarity: "rare", u23: true },
+
+  // DF
+  // Albert Vallci b.Jan 2001 → 25 → NOT U23 ❌
+  { name: "Albert Vallci", pos: "DF", age: 25, club: "RB Salzburg", country: "AUT", score: 65, rarity: "rare", u23: false },
+  // Warmed Omari b.Apr 2000 → 26 → NOT U23 ❌
+  { name: "Warmed Omari", pos: "DF", age: 26, club: "Hamburger SV", country: "COM", score: 58, rarity: "rare", u23: false },
+  // Darko Nejašmić b.Aug 2002 → 23 on Jul 1 → U23 ✅ (exact cutoff)
+  { name: "Darko Nejašmić", pos: "MF", age: 23, club: "Dinamo Zagreb", country: "HRV", score: 62, rarity: "rare", u23: true },
+  // Miguel Torrén b.1993 → 32 → NOT U23 ❌
+  { name: "Miguel Torrén", pos: "DF", age: 32, club: "Argentinos Jrs", country: "ARG", score: 0, rarity: "rare", u23: false },
+  // Dean Huijsen b.Apr 2005 → 21 → U23 ✅ — now at Real Madrid
+  { name: "Dean Huijsen", pos: "DF", age: 21, club: "Real Madrid", country: "ESP", score: 0, rarity: "rare", u23: true },
+  // Luka Vušković b.Feb 2007 → 19 → U23 ✅ — now at Tottenham (loan)
+  { name: "Luka Vušković", pos: "DF", age: 19, club: "Tottenham", country: "HRV", score: 0, rarity: "rare", u23: true },
+  // Wouter Goes b.Oct 2004 → 21 → U23 ✅
+  { name: "Wouter Goes", pos: "DF", age: 21, club: "AZ Alkmaar", country: "NLD", score: 57, rarity: "rare", u23: true },
+  // Álvaro Carreras b.Jan 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Álvaro Carreras", pos: "DF", age: 23, club: "Benfica", country: "ESP", score: 56, rarity: "limited", u23: true },
+  // Denso Kasius b.Nov 2002 → 23 on Jul 1 → U23 ✅
+  { name: "Denso Kasius", pos: "DF", age: 23, club: "AZ Alkmaar", country: "NLD", score: 56, rarity: "rare", u23: true },
+  // Malo Gusto b.May 2003 → turns 23 before Jul 1 → U23 ✅ — now at Chelsea
+  { name: "Malo Gusto", pos: "DF", age: 23, club: "Chelsea", country: "FRA", score: 50, rarity: "rare", u23: true },
+  // Sean Klaiber b.Jun 1993 → 32 → NOT U23 ❌
+  { name: "Sean Klaiber", pos: "DF", age: 32, club: "Brøndby", country: "NLD", score: 50, rarity: "limited", u23: false },
+  // De Marcos b.Apr 1987 → 39 → NOT U23 ❌
+  { name: "De Marcos", pos: "DF", age: 39, club: "Athletic Club", country: "ESP", score: 50, rarity: "rare", u23: false },
+  // Chico Lamba b.Sep 2003 → 22 → U23 ✅
+  { name: "Chico Lamba", pos: "DF", age: 22, club: "Guingamp", country: "FRA", score: 46, rarity: "rare", u23: true },
+  // Noah Sadiki b.Oct 2005 → 20 → U23 ✅
+  { name: "Noah Sadiki", pos: "DF", age: 20, club: "Sint-Truiden", country: "BEL", score: 46, rarity: "rare", u23: true },
+  // Daan Dierckx b.Jun 2004 → 21 (turns 22 after Jul 1) → U23 ✅
+  { name: "Daan Dierckx", pos: "DF", age: 21, club: "Feyenoord", country: "BEL", score: 41, rarity: "rare", u23: true },
+  // Johannes Handl b.Aug 2000 → 25 → NOT U23 ❌
+  { name: "Johannes Handl", pos: "DF", age: 25, club: "Austria Wien", country: "AUT", score: 0, rarity: "limited", u23: false },
+  // Kim Jin-Ho b.May 2005 → 21 → U23 ✅
+  { name: "Kim Jin-Ho", pos: "DF", age: 21, club: "Gangwon", country: "KOR", score: 0, rarity: "rare", u23: true },
+  // Dave Romney b.Dec 1998 → 27 → NOT U23 ❌
+  { name: "Dave Romney", pos: "DF", age: 27, club: "Columbus", country: "USA", score: 0, rarity: "rare", u23: false },
+  // Jonathan Panzo b.Oct 2004 → 21 → U23 ✅
+  { name: "Jonathan Panzo", pos: "DF", age: 21, club: "Coventry", country: "ENG", score: 0, rarity: "limited", u23: true },
+  // Tomás Araújo b.Sep 2002 → 23 on Jul 1 → U23 ✅
+  { name: "Tomás Araújo", pos: "DF", age: 23, club: "Benfica", country: "PRT", score: 53, rarity: "limited", u23: true },
+  // Alejandro Francés b.Jun 2004 → turns 22 after Jul 1 → U23 ✅
+  { name: "Alejandro Francés", pos: "DF", age: 21, club: "Zaragoza", country: "ESP", score: 53, rarity: "rare", u23: true },
+  // Abdülkerim Bardakcı b.Dec 1994 → 31 → NOT U23 ❌
+  { name: "Abdülkerim Bardakcı", pos: "DF", age: 31, club: "Galatasaray", country: "TUR", score: 53, rarity: "rare", u23: false },
+  // Ryan Flamingo b.Jun 2003 → turns 23 before Jul 1 → U23 ✅ — PSV (was River)
+  { name: "Ryan Flamingo", pos: "DF", age: 23, club: "PSV", country: "NLD", score: 0, rarity: "limited", u23: true },
+  // Tayvon Gray b.Mar 2005 → 21 → U23 ✅
+  { name: "Tayvon Gray", pos: "DF", age: 21, club: "NYCFC", country: "USA", score: 0, rarity: "limited", u23: true },
+  // Miguelángel Navarro b.Nov 2004 → 21 → U23 ✅
+  { name: "Miguelángel Navarro", pos: "DF", age: 21, club: "Strasbourg", country: "VEN", score: 0, rarity: "rare", u23: true },
+  // Ahmetcan Kaplan b.Mar 2006 → 20 → U23 ✅
+  { name: "Ahmetcan Kaplan", pos: "DF", age: 20, club: "NEC", country: "TUR", score: 46, rarity: "rare", u23: true },
+  // Nathan Ngoy b.Feb 2007 → 19 → U23 ✅
+  { name: "Nathan Ngoy", pos: "DF", age: 19, club: "Lille", country: "BEL", score: 53, rarity: "rare", u23: true },
+  // Dominik Baumgartner b.May 1999 → 27 → NOT U23 ❌
+  { name: "Dominik Baumgartner", pos: "DF", age: 27, club: "LASK", country: "AUT", score: 53, rarity: "rare", u23: false },
+  // Jusuf Gazibegović b.Oct 2002 → 23 on Jul 1 → U23 ✅
+  { name: "Jusuf Gazibegović", pos: "DF", age: 23, club: "Sturm Graz", country: "BIH", score: 50, rarity: "limited", u23: true },
+  // Lucas Bartlett b.Jun 1999 → 26 → NOT U23 ❌
+  { name: "Lucas Bartlett", pos: "DF", age: 26, club: "DC United", country: "USA", score: 50, rarity: "limited", u23: false },
+
+  // MF — Sorare card position
+  // Jakob Breum b.Jul 2004 → 21 → U23 ✅ — card says FW
+  { name: "Jakob Breum", pos: "FW", age: 21, club: "Silkeborg", country: "DNK", score: 65, rarity: "limited", u23: true },
+  // Désiré Doué b.Jun 2005 → turns 21 before Jul 1 → U23 ✅ — now PSG
+  { name: "Désiré Doué", pos: "MF", age: 20, club: "PSG", country: "FRA", score: 61, rarity: "rare", u23: true },
+  // Anan Khalaili b.Jun 2005 → 20 → U23 ✅
+  { name: "Anan Khalaili", pos: "FW", age: 20, club: "Real Betis", country: "ISR", score: 0, rarity: "rare", u23: true },
+  // Lucas Stassin b.Sep 2004 → 21 → U23 ✅ — card says FW
+  { name: "Lucas Stassin", pos: "FW", age: 21, club: "Guingamp", country: "BEL", score: 0, rarity: "rare", u23: true },
+  // Fábio Vieira b.Aug 2000 → 25 → NOT U23 ❌
+  { name: "Fábio Vieira", pos: "MF", age: 25, club: "Porto", country: "PRT", score: 53, rarity: "rare", u23: false },
+  // Givairo Read b.Mar 2008 → 18 → U23 ✅
+  { name: "Givairo Read", pos: "MF", age: 18, club: "Volendam", country: "NLD", score: 57, rarity: "rare", u23: true },
+  // Ferdi Kadıoğlu b.Oct 1999 → 26 → NOT U23 ❌ — now Brighton
+  { name: "Ferdi Kadıoğlu", pos: "MF", age: 26, club: "Brighton", country: "TUR", score: 0, rarity: "rare", u23: false },
+  // Kenneth Taylor b.May 2002 → turns 24 before Jul 1 → NOT U23 ❌ — now Lazio
+  { name: "Kenneth Taylor", pos: "MF", age: 23, club: "Lazio", country: "NLD", score: 53, rarity: "rare", u23: false },
+  // Paul Wanner b.Dec 2004 → 21 → U23 ✅
+  { name: "Paul Wanner", pos: "MF", age: 21, club: "Elversberg", country: "GER", score: 53, rarity: "limited", u23: true },
+  // Maurits Kjaergaard b.Nov 2003 → 22 → U23 ✅
+  { name: "Maurits Kjaergaard", pos: "MF", age: 22, club: "RB Salzburg", country: "DNK", score: 47, rarity: "rare", u23: true },
+  // Thomas Lemar b.Nov 1995 → 30 → NOT U23 ❌
+  { name: "Thomas Lemar", pos: "MF", age: 30, club: "Atlético Madrid", country: "FRA", score: 46, rarity: "limited", u23: false },
+  // Thomas Sparrow b.Jul 2003 → 22 on Jul 1 → U23 ✅ (exact cutoff)
+  { name: "Thomas Sparrow", pos: "MF", age: 22, club: "Motherwell", country: "WAL", score: 46, rarity: "rare", u23: true },
+  // Malik Tillman b.May 2003 → turns 23 before Jul 1 → U23 ✅ — still PSV
+  { name: "Malik Tillman", pos: "MF", age: 22, club: "PSV", country: "USA", score: 46, rarity: "limited", u23: true },
+  // Edwin Cerrillo b.Mar 2005 → 21 → U23 ✅
+  { name: "Edwin Cerrillo", pos: "MF", age: 21, club: "AZ Alkmaar", country: "USA", score: 42, rarity: "rare", u23: true },
+  // Sindre Walle Egeli b.Jun 2006 → 19 → U23 ✅
+  { name: "Sindre Walle Egeli", pos: "MF", age: 19, club: "Nordsjælland", country: "NOR", score: 41, rarity: "limited", u23: true },
+  // Matt Polster b.Oct 1994 → 31 → NOT U23 ❌
+  { name: "Matt Polster", pos: "MF", age: 31, club: "New England", country: "USA", score: 0, rarity: "limited", u23: false },
+  // Marco John b.Oct 2003 → 22 → U23 ✅
+  { name: "Marco John", pos: "MF", age: 22, club: "Hoffenheim", country: "GER", score: 0, rarity: "limited", u23: true },
+  // Franco Mastantuono b.Aug 2007 → 18 → U23 ✅ — now Real Madrid
+  { name: "Franco Mastantuono", pos: "MF", age: 18, club: "Real Madrid", country: "ARG", score: 0, rarity: "rare", u23: true },
+  // Jude Bellingham b.Jun 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Jude Bellingham", pos: "MF", age: 22, club: "Real Madrid", country: "ENG", score: 50, rarity: "rare", u23: true },
+  // Kouadio Koné b.May 2001 → turns 25 before Jul 1 → NOT U23 ❌ — now Roma
+  { name: "Kouadio Koné", pos: "MF", age: 24, club: "Roma", country: "FRA", score: 50, rarity: "rare", u23: false },
+  // Williot Swedberg b.Jan 2004 → turns 22 → U23 ✅
+  { name: "Williot Swedberg", pos: "MF", age: 22, club: "Celta Vigo", country: "SWE", score: 50, rarity: "limited", u23: true },
+  // Nene Dorgeles b.Jun 2006 → 19 → U23 ✅
+  { name: "Nene Dorgeles", pos: "FW", age: 19, club: "Sint-Truiden", country: "MLI", score: 57, rarity: "rare", u23: true },
+  // Caleb Yirenkyi b.Sep 2005 → 20 → U23 ✅
+  { name: "Caleb Yirenkyi", pos: "MF", age: 20, club: "Nordsjælland", country: "GHA", score: 50, rarity: "rare", u23: true },
+  // Robin Hack b.Jan 2003 → turns 23 before Jul 1 → U23 ✅
+  { name: "Robin Hack", pos: "MF", age: 23, club: "Mönchengladbach", country: "GER", score: 46, rarity: "rare", u23: true },
+  // Mexx Meerdink b.Jul 2005 → 20 → U23 ✅
+  { name: "Mexx Meerdink", pos: "FW", age: 20, club: "AZ Alkmaar", country: "NLD", score: 0, rarity: "rare", u23: true },
+  // Franjo Ivanović b.Dec 2004 → 21 → U23 ✅ — Young Boys
+  { name: "Franjo Ivanović", pos: "FW", age: 21, club: "Young Boys", country: "HRV", score: 50, rarity: "rare", u23: true },
+  // Matias Fernandez-Pardo b.May 2007 → 18 → U23 ✅
+  { name: "Matias Fernandez-Pardo", pos: "MF", age: 18, club: "Lille", country: "BEL", score: 47, rarity: "rare", u23: true },
+
+  // FW
+  // Andreas Schjelderup b.Jun 2004 → turns 22 before Jul 1 → U23 ✅
+  { name: "Andreas Schjelderup", pos: "FW", age: 21, club: "Benfica", country: "NOR", score: 67, rarity: "rare", u23: true },
+  // Samu Aghehowa b.May 2004 → turns 22 before Jul 1 → U23 ✅ — INJURED (ACL Feb 2026)
+  { name: "Samu Aghehowa", pos: "FW", age: 22, club: "Porto", country: "ESP", score: 51, rarity: "rare", u23: true, injured: true },
+  // Alexandre Mendy b.Sep 1997 → 28 → NOT U23 ❌
+  { name: "Alexandre Mendy", pos: "FW", age: 28, club: "Caen", country: "GNQ", score: 50, rarity: "rare", u23: false },
+  // Jesús Ferreira b.Dec 2000 → 25 → NOT U23 ❌
+  { name: "Jesús Ferreira", pos: "FW", age: 25, club: "FC Dallas", country: "USA", score: 0, rarity: "rare", u23: false },
+  // Paulinho b.Jun 1998 → 27 → NOT U23 ❌
+  { name: "Paulinho", pos: "FW", age: 27, club: "Sporting CP", country: "PRT", score: 55, rarity: "rare", u23: false },
+  // Václav Černý b.Oct 1997 → 28 → NOT U23 ❌ — now Beşiktaş
+  { name: "Václav Černý", pos: "FW", age: 28, club: "Beşiktaş", country: "CZE", score: 43, rarity: "rare", u23: false },
+  // Emanuel Emegha b.Jan 2005 → turns 21 → U23 ✅
+  { name: "Emanuel Emegha", pos: "FW", age: 21, club: "Strasbourg", country: "NLD", score: 0, rarity: "limited", u23: true },
+  // Ernest Poku b.Mar 2005 → 21 → U23 ✅
+  { name: "Ernest Poku", pos: "FW", age: 21, club: "AZ Alkmaar", country: "NLD", score: 42, rarity: "rare", u23: true },
+  // Tomáš Čvančara b.May 2001 → turns 25 before Jul 1 → NOT U23 ❌
+  { name: "Tomáš Čvančara", pos: "FW", age: 24, club: "Mönchengladbach", country: "CZE", score: 42, rarity: "rare", u23: false },
+  // Leo Sauer b.Oct 2005 → 20 → U23 ✅
+  { name: "Leo Sauer", pos: "FW", age: 20, club: "Mönchengladbach", country: "GER", score: 46, rarity: "rare", u23: true },
+  // Joshua Duffus b.Dec 2004 → 21 → U23 ✅
+  { name: "Joshua Duffus", pos: "FW", age: 21, club: "Guingamp", country: "ENG", score: 46, rarity: "rare", u23: true },
+  // Geovany Quenda b.Apr 2007 → 19 → U23 ✅ — still Sporting CP (joins Chelsea 2026)
+  { name: "Geovany Quenda", pos: "FW", age: 19, club: "Sporting CP", country: "PRT", score: 0, rarity: "limited", u23: true },
+  // Max Dowman b.Sep 2006 → 19 → U23 ✅ — card says MF
+  { name: "Max Dowman", pos: "MF", age: 19, club: "Arsenal", country: "ENG", score: 45, rarity: "rare", u23: true },
+  // Makenzie Kirk b.Feb 2006 → 20 → U23 ✅
+  { name: "Makenzie Kirk", pos: "FW", age: 20, club: "St. Johnstone", country: "ENG", score: 0, rarity: "rare", u23: true },
+  // Oğuz Aydın b.Mar 2005 → 21 → U23 ✅
+  { name: "Oğuz Aydın", pos: "FW", age: 21, club: "Alanyaspor", country: "TUR", score: 0, rarity: "rare", u23: true },
+  // Benjamin Sesko b.May 2003 → turns 23 before Jul 1 → U23 ✅ — now Man Utd
+  { name: "Benjamin Sesko", pos: "FW", age: 22, club: "Manchester United", country: "SVN", score: 0, rarity: "rare", u23: true },
+];
+
+// Analysis results storage
+let analysisData = {};
+let currentMode = "5-card";
+let lineup = [null, null, null, null, null]; // slots matching current mode
+let activeCollectionFilter = "all";
+let activePositionFilter = "all";
+
+// Sorare U23 lineup formats:
+// 5-card: GK + DEF + MID + FWD + EXTRA (any outfield)
+// 7-card: GK + DEF + DEF + MID + MID + FWD + EXTRA (any outfield)
+const LINEUP_MODES = {
+  "5-card": { label: "5 Cards", slots: ["GK","DEF","MID","FWD","EXTRA"] },
+  "7-card": { label: "7 Cards", slots: ["GK","DEF","DEF","MID","MID","FWD","EXTRA"] },
+};
+
+// ---- INIT ----
+window.onload = () => {
+  renderCollectionFilters();
+  renderCollection();
+  renderFormationSelector();
+  lineup = new Array(LINEUP_MODES[currentMode].slots.length).fill(null);
+  renderPitch();
+  renderPerformers();
+  document.getElementById("gw-label").textContent = "GAMEWEEK — MAY 2026";
+};
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const tabs = ['lineup','collection','performers'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ---- COLLECTION ----
+function renderCollectionFilters() {
+  const filters = document.getElementById('collection-filters');
+  const positions = ['all','GK','DF','MF','FW','U23 only'];
+  filters.innerHTML = positions.map(p =>
+    `<button class="filter-chip ${p==='all'?'active':''}" onclick="setCollFilter('${p}',this)">${p === 'all' ? 'All players' : p}</button>`
+  ).join('') + ['all','rare','limited'].map(r => r !== 'all' ? `<button class="filter-chip" onclick="setRarityFilter('${r}',this)">${r}</button>` : '').join('');
+}
+
+let rarityFilter = 'all';
+function setCollFilter(val, btn) {
+  activeCollectionFilter = val;
+  document.querySelectorAll('#collection-filters .filter-chip').forEach(b => {
+    if (!['rare','limited'].some(r => b.textContent === r)) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderCollection();
+}
+function setRarityFilter(val, btn) {
+  rarityFilter = rarityFilter === val ? 'all' : val;
+  document.querySelectorAll('#collection-filters .filter-chip').forEach(b => {
+    if (['rare','limited'].includes(b.textContent)) b.classList.remove('active');
+  });
+  if (rarityFilter !== 'all') btn.classList.add('active');
+  renderCollection();
+}
+
+// ============================================================
+// PHILOUSCORE v2 — Sorare-action focused model
+// Only metrics that translate to Sorare points
+//
+// ATTACKING (45%)
+//   xG/90          18% — shots quality → goals
+//   xA/90          12% — chance creation → assists
+//   shotsOnTarget   8% — direct Sorare bonus
+//   keyPasses       7% — leads to assists
+//
+// DISCIPLINE / QUALITY (25%)  ← new
+//   duelWinRate    10% — won duels score in Sorare; lost = 0
+//   dispossessed    8% — negative Sorare event, penalises score
+//   badPassRate     7% — errant passes = Sorare penalty
+//
+// RELIABILITY (20%)
+//   minuteRate     10% — must play to score
+//   sorareScore    10% — historical card performance
+//
+// CONTEXT (10%)
+//   fixtureStrength  6% — easy fixture = more chances
+//   homeAway         4% — home advantage
+//
+// BONUS (flat)
+//   chemistry        +4 per same-club teammate in lineup
+// ============================================================
+
+function calcPhilouScore(player, d, lineupPlayers) {
+  const base = player.score || 40;
+
+  // --- Attacking ---
+  const xg = d?.xgPer90 ?? null;
+  const xgComp = xg !== null ? Math.min(100, (xg / 0.65) * 100) : Math.min(100, Math.max(0, ((base-40)/40)*100));
+
+  const xa = d?.xaPer90 ?? null;
+  const xaComp = xa !== null ? Math.min(100, (xa / 0.30) * 100) : xgComp * 0.7;
+
+  const sot = d?.shotsOnTargetPer90 ?? null;
+  const sotComp = sot !== null ? Math.min(100, (sot / 2.0) * 100) : xgComp * 0.8;
+
+  const kp = d?.keyPassesPer90 ?? null;
+  const kpComp = kp !== null ? Math.min(100, (kp / 2.5) * 100) : xaComp * 0.8;
+
+  // --- Discipline / Quality (NEW) ---
+  // Duel win rate: 0–100%, 50% is neutral
+  const dwr = d?.duelWinRate ?? null; // e.g. 55 = 55%
+  const dwrComp = dwr !== null ? Math.min(100, dwr) : 50;
+
+  // Dispossessed per 90: lower = better. 0=100, 2=50, 4+=0
+  const disp = d?.dispossessedPer90 ?? null;
+  const dispComp = disp !== null ? Math.max(0, 100 - (disp / 3.0) * 100) : 60;
+
+  // Bad pass rate: % of passes that are inaccurate. Lower = better. 0%=100, 20%=50, 40%+=0
+  const bpr = d?.badPassRate ?? null; // e.g. 15 = 15%
+  const bprComp = bpr !== null ? Math.max(0, 100 - (bpr / 0.35) * 100) : 60;
+
+  // --- Reliability ---
+  const minRate = d?.minuteRate ?? 65;
+  const minComp = Math.min(100, minRate);
+  const sorareComp = Math.min(100, Math.max(0, ((base-40)/40)*100));
+
+  // --- Context (flat bonuses) ---
+  const haBonus = d?.isHome === true ? 6 : d?.isHome === false ? -4 : 0;
+  const fixBonus = { easy: 10, medium: 0, hard: -10 }[d?.fixtureLevel] ?? 0;
+
+  // --- Chemistry ---
+  const chemBonus = (lineupPlayers||[]).filter(p => p && p.name !== player.name && p.club === player.club).length * 4;
+
+  // Weighted sum (base 50 for flat-bonus components)
+  const raw =
+    xgComp   * 0.18 +
+    xaComp   * 0.12 +
+    sotComp  * 0.08 +
+    kpComp   * 0.07 +
+    dwrComp  * 0.10 +
+    dispComp * 0.08 +
+    bprComp  * 0.07 +
+    minComp  * 0.10 +
+    sorareComp * 0.10 +
+    50 * 0.06 + fixBonus +
+    50 * 0.04 + haBonus +
+    chemBonus;
+
+  return Math.min(99, Math.max(1, Math.round(raw)));
+}
+
+function getPhilouColor(score) {
+  return score >= 72 ? 'var(--green)' : score >= 55 ? 'var(--gold)' : 'var(--red)';
+}
+
+// Score label for tooltip
+function getPhilouLabel(score) {
+  return score >= 80 ? 'Elite' : score >= 72 ? 'Strong' : score >= 62 ? 'Good' : score >= 50 ? 'Average' : 'Risky';
+}
+
+function renderCollection() {
+  const grid = document.getElementById('collection-grid');
+  let players = PLAYERS.filter(p => {
+    if (activeCollectionFilter === 'U23 only' && !p.u23) return false;
+    if (!['all','U23 only'].includes(activeCollectionFilter) && p.pos !== activeCollectionFilter) return false;
+    if (rarityFilter !== 'all' && p.rarity !== rarityFilter) return false;
+    return true;
+  }).sort((a,b) =>
+    calcPhilouScore(b, analysisData[b.name], lineup.filter(Boolean)) -
+    calcPhilouScore(a, analysisData[a.name], lineup.filter(Boolean))
+  );
+
+  grid.innerHTML = players.map(p => {
+    const an = analysisData[p.name];
+    const ps = calcPhilouScore(p, an, lineup.filter(Boolean));
+    const posClass = {GK:'tag-gk',DF:'tag-df',MF:'tag-mf',FW:'tag-fw'}[p.pos] || 'tag-pos';
+    const formDots = an?.form ? an.form.map(f => `<div class="form-dot ${f}"></div>`).join('') : '';
+    const fixtureBadge = an?.fixtureLabel ? `<div class="fixture-badge fixture-${an.fixtureLevel}">${an.fixtureLabel}</div>` : '';
+    const breakdown = an?.deepDone ? `
+      <div style="margin-top:8px;border-top:1px solid var(--border2);padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11px;">
+        <span style="color:var(--text3);">xG/90</span><span style="color:var(--text2);text-align:right;">${an.xgPer90??'—'}</span>
+        <span style="color:var(--text3);">xA/90</span><span style="color:var(--text2);text-align:right;">${an.xaPer90??'—'}</span>
+        <span style="color:var(--text3);">SoT/90</span><span style="color:var(--text2);text-align:right;">${an.shotsOnTargetPer90??'—'}</span>
+        <span style="color:var(--text3);">Duel W%</span><span style="color:${(an.duelWinRate??50)>=55?'var(--green)':(an.duelWinRate??50)>=45?'var(--gold)':'var(--red)'};text-align:right;">${an.duelWinRate!=null?an.duelWinRate+'%':'—'}</span>
+        <span style="color:var(--text3);">Disp/90</span><span style="color:${(an.dispossessedPer90??1)<=1?'var(--green)':(an.dispossessedPer90??1)<=2.5?'var(--gold)':'var(--red)'};text-align:right;">${an.dispossessedPer90??'—'}</span>
+        <span style="color:var(--text3);">Bad pass%</span><span style="color:${(an.badPassRate??15)<=10?'var(--green)':(an.badPassRate??15)<=20?'var(--gold)':'var(--red)'};text-align:right;">${an.badPassRate!=null?an.badPassRate+'%':'—'}</span>
+        <span style="color:var(--text3);">Min%</span><span style="color:var(--text2);text-align:right;">${an.minuteRate??'—'}%</span>
+        <span style="color:var(--text3);">${an.isHome===true?'🏠 Home':an.isHome===false?'✈️ Away':'📍 Venue'}</span>
+        <span style="color:${an.fixtureLevel==='easy'?'var(--green)':an.fixtureLevel==='hard'?'var(--red)':'var(--gold)'};text-align:right;">${an.fixtureLabel||'—'}</span>
+      </div>` : '';
+    return `<div class="player-card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${p.name}</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:1px;">Sorare <span style="color:var(--text2)">${p.score||'—'}</span></div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:${getPhilouColor(ps)};line-height:1;">${ps}</div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:0.5px;">PHILOU</div>
+        </div>
+      </div>
+      <div class="card-meta">
+        <span class="tag ${posClass}">${p.pos}</span>
+        <span class="tag tag-rarity">${p.rarity}</span>
+        ${p.u23?'<span class="tag" style="background:rgba(76,175,125,0.1);color:var(--green);">U23</span>':''}
+        ${(an?.injured || p.injured)?'<span class="tag" style="background:rgba(224,86,86,0.15);color:var(--red);">🚑 INJ</span>':''}
+      </div>
+      <div style="font-size:11px;color:var(--text3);">${p.club} · ${p.country} · Age ${p.age}</div>
+      <div class="card-analysis ${an?'visible':''}">
+        ${an?`<div style="font-size:12px;color:var(--text2);">${an.summary||''}</div>
+        <div class="form-dots">${formDots}</div>${fixtureBadge}
+        <div style="margin-top:5px;font-size:11px;color:var(--text3);">Start: <span style="color:${(an.startProb||0)>70?'var(--green)':(an.startProb||0)>40?'var(--gold)':'var(--red)'}">${an.startProb??'?'}%</span></div>
+        ${breakdown}`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- STAGE 1: QUICK SCAN ----
+function runQuickScan() {
+  const u23 = PLAYERS.filter(p => p.u23);
+  u23.forEach(p => {
+    analysisData[p.name] = {
+      name: p.name, form: ['avg','avg','avg','avg','avg'],
+      startProb: p.score > 62 ? 80 : p.score > 55 ? 65 : p.score > 48 ? 50 : 35,
+      fixtureLevel: 'medium', fixtureLabel: 'Deep dive for fixture',
+      summary: `Sorare ${p.score} · ${p.rarity} · Age ${p.age}`,
+      xgPer90: null, xaPer90: null, minuteRate: null, isHome: null, deepDone: false
+    };
+  });
+  const top3 = [...u23].sort((a,b) =>
+    calcPhilouScore(b, analysisData[b.name], []) - calcPhilouScore(a, analysisData[a.name], [])
+  ).slice(0,3);
+  document.getElementById('ai-summary').classList.add('visible');
+  document.getElementById('ai-summary-text').innerHTML =
+    `⚡ Quick scan — ${u23.length} U23 players ranked by <strong>PhilouScore</strong>.<br>
+    <strong>Top picks:</strong> ${top3.map(p=>`<strong>${p.name}</strong> <span style="color:${getPhilouColor(calcPhilouScore(p,analysisData[p.name],[]))}">${calcPhilouScore(p,analysisData[p.name],[])}</span>`).join(', ')}.<br>
+    Build your lineup then click <strong>🔍 Deep Dive</strong> to add xG, xA &amp; fixture data from FBref.`;
+  document.getElementById('btn-suggest').disabled = false;
+  document.getElementById('deep-dive-bar').style.display = 'flex';
+  document.getElementById('btn-analyze').textContent = '✅ SCANNED';
+  document.getElementById('btn-analyze').disabled = true;
+  renderCollection(); renderBestPicks(); renderPerformers();
+  notify(`⚡ PhilouScore activated for ${u23.length} players!`);
+}
+
+// ---- STAGE 2: DEEP DIVE (AI + FBref) ----
+async function runDeepDive() {
+  const selected = lineup.filter(Boolean);
+  if (!selected.length) { notify('⚠️ Build your lineup first!'); return; }
+  const btn = document.getElementById('btn-deep');
+  const spinner = document.getElementById('deep-spinner');
+  btn.disabled = true; spinner.style.display = 'inline-block';
+  const progressBar = document.getElementById('progress-bar');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+  const progressSteps = document.getElementById('progress-steps');
+  progressBar.style.display = 'block';
+  progressFill.style.width = '10%';
+  progressLabel.textContent = `🔍 Fetching FBref + fixture data for ${selected.length} players...`;
+  progressSteps.innerHTML = selected.map(p =>
+    `<div class="progress-step" id="step-${p.name.replace(/\s+/g,'_')}">${p.name.split(' ').pop()}</div>`
+  ).join('');
+  const playerList = selected.map(p => `${p.name} (${p.pos}, ${p.club}, age ${p.age}, ${p.country})`).join('\n');
+  try {
+    progressFill.style.width = '20%';
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 2000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content:
+`You are a football data analyst building a Sorare fantasy scoring model. Search FBref, SofaScore, or WhoScored for CURRENT stats (May 2026) on these players:
+
+${playerList}
+
+Focus ONLY on stats that translate to Sorare points. Ignore carries and dribbles.
+
+For EACH player find from the last 5 games:
+- xgPer90: xG per 90 min (float, e.g. 0.42)
+- xaPer90: xA per 90 min (float, e.g. 0.18)
+- shotsOnTargetPer90: shots on target per 90 (float, e.g. 1.2)
+- keyPassesPer90: key passes per 90 (float, e.g. 1.5)
+- duelWinRate: % of ground+aerial duels won (integer 0-100, e.g. 58)
+- dispossessedPer90: times dispossessed per 90 (float, lower=better, e.g. 1.4)
+- badPassRate: % of inaccurate passes (integer 0-100, e.g. 12)
+- minuteRate: % of available minutes played (integer 0-100)
+- isHome: true if next match is home, false if away
+- fixtureLevel: "easy" / "medium" / "hard"
+- fixtureLabel: e.g. "vs Estoril (H)"
+- injured: true/false
+- startProb: likelihood of starting (integer 0-100)
+- form: array of 5 strings "good"/"avg"/"bad"
+- summary: one sentence focusing on decisive actions (goals, assists, duels won/lost, errors)
+
+Return ONLY valid JSON, no markdown:
+{"players":[{"name":"exact name","xgPer90":0.42,"xaPer90":0.18,"shotsOnTargetPer90":1.2,"keyPassesPer90":1.5,"duelWinRate":58,"dispossessedPer90":1.4,"badPassRate":12,"minuteRate":85,"isHome":true,"fixtureLevel":"easy","fixtureLabel":"vs Estoril (H)","injured":false,"startProb":85,"form":["good","good","avg","good","bad"],"summary":"..."}],"summary":"2-3 sentences: highlight xG trend, duel quality, and flag anyone with high dispossession or bad passing rate"}`
+        }]
+      })
+    });
+    progressFill.style.width = '75%';
+    const data = await response.json();
+    let text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    progressFill.style.width = '90%';
+    let result;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      const match = clean.match(/\{[\s\S]*\}/);
+      result = JSON.parse(match ? match[0] : clean);
+    } catch(e) { result = { players:[], summary:"Could not parse — check sorare.com manually." }; }
+    if (result.players) {
+      result.players.forEach(p => {
+        analysisData[p.name] = { ...analysisData[p.name], ...p, deepDone: true };
+        const el = document.getElementById('step-'+p.name.replace(/\s+/g,'_'));
+        if (el) el.classList.add('done');
+      });
+    }
+    progressFill.style.width = '100%';
+    progressLabel.textContent = `✅ PhilouScores updated for ${selected.length} players`;
+    if (result.summary) {
+      document.getElementById('ai-summary').classList.add('visible');
+      document.getElementById('ai-summary-text').innerHTML = `<strong>🔍 PhilouScore Deep Dive:</strong><br>${result.summary}`;
+    }
+    renderCollection(); renderBestPicks(); renderPitch(); updateLineupScore();
+    notify('🔍 PhilouScores updated with xG, xA & fixture data!');
+  } catch(e) {
+    progressLabel.textContent = '⚠️ Deep dive failed: ' + e.message;
+    notify('Error: ' + e.message);
+  }
+  btn.disabled = false; spinner.style.display = 'none';
+  btn.innerHTML = `<span class="spinner" style="display:none;border-color:rgba(255,255,255,0.3);border-top-color:#fff;" id="deep-spinner"></span>🔄 RE-RUN DEEP DIVE`;
+  document.getElementById('lineup-count').textContent = `${selected.length} players`;
+}
+
+// ---- BEST PICKS ----
+function renderBestPicks() {
+  const analyzed = PLAYERS.filter(p => p.u23 && analysisData[p.name])
+    .map(p => ({ ...p, philouScore: calcPhilouScore(p, analysisData[p.name], lineup.filter(Boolean)) }))
+    .sort((a,b) => b.philouScore - a.philouScore);
+
+  const bestEl = document.getElementById('best-picks-list');
+  const avoidEl = document.getElementById('avoid-list');
+  const best = analyzed.filter(p => (analysisData[p.name]?.startProb||50) >= 60).slice(0,5);
+  const avoid = analyzed.filter(p => (analysisData[p.name]?.startProb||50) < 40 || analysisData[p.name]?.fixtureLevel === 'hard' || analysisData[p.name]?.injured).slice(0,3);
+
+  bestEl.innerHTML = best.map((p,i) => `
+    <div class="top-player">
+      <div class="top-rank">${i+1}</div>
+      <div class="top-info">
+        <div class="top-name">${p.name}</div>
+        <div class="top-meta">${p.club} · ${p.pos} · Start: ${analysisData[p.name]?.startProb||'?'}%${analysisData[p.name]?.duelWinRate!=null?' · Duel:'+analysisData[p.name].duelWinRate+'%':analysisData[p.name]?.xgPer90!=null?' · xG:'+analysisData[p.name].xgPer90:''}</div>
+      </div>
+      <div style="text-align:right;"><div class="top-score" style="color:${getPhilouColor(p.philouScore)}">${p.philouScore}</div><div style="font-size:9px;color:var(--text3);">PHILOU</div></div>
+    </div>`).join('') || '<div class="empty" style="padding:12px;">Run quick scan first</div>';
+
+  avoidEl.innerHTML = avoid.map(p => `
+    <div class="top-player">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:5px;flex-shrink:0;"></div>
+      <div class="top-info" style="margin-left:8px;">
+        <div class="top-name">${p.name} ${analysisData[p.name]?.injured?'🚑':''}</div>
+        <div class="top-meta">${analysisData[p.name]?.fixtureLabel||'Hard fixture'} · Start: ${analysisData[p.name]?.startProb||'?'}%</div>
+      </div>
+    </div>`).join('') || '<div class="empty" style="padding:12px;">No concerns</div>';
+}
+
+// ---- PERFORMERS TAB ----
+function renderPerformers() {
+  const top10 = [...PLAYERS].sort((a,b) => b.score - a.score).slice(0,10);
+  document.getElementById('top-performers-list').innerHTML = top10.map((p,i) => `
+    <div class="top-player">
+      <div class="top-rank">${i+1}</div>
+      <div class="top-info"><div class="top-name">${p.name}</div><div class="top-meta">${p.club} · ${p.pos} · ${p.country} · Age ${p.age}</div></div>
+      <div style="text-align:right;">
+        <div class="top-score">${p.score}</div>
+        <div style="font-size:9px;color:var(--text3);">SORARE</div>
+      </div>
+    </div>`).join('');
+
+  const u23 = PLAYERS.filter(p => p.u23)
+    .map(p => ({ ...p, ps: calcPhilouScore(p, analysisData[p.name], lineup.filter(Boolean)) }))
+    .sort((a,b) => b.ps - a.ps).slice(0,10);
+
+  document.getElementById('gw-recommended-list').innerHTML = u23.map((p,i) => {
+    const an = analysisData[p.name];
+    return `<div class="top-player">
+      <div class="top-rank">${i+1}</div>
+      <div class="top-info">
+        <div class="top-name">${p.name}</div>
+        <div class="top-meta">${p.club} · ${p.pos}${an?.xgPer90!=null?` · xG:${an.xgPer90}`:''} ${an?.startProb!=null?`· Start:${an.startProb}%`:''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="top-score" style="color:${getPhilouColor(p.ps)}">${p.ps}</div>
+        <div style="font-size:9px;color:var(--text3);">PHILOU</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- MODE / PITCH ----
+function renderFormationSelector() {
+  const sel = document.getElementById('formation-selector');
+  sel.innerHTML = Object.entries(LINEUP_MODES).map(([key, val]) =>
+    `<button class="formation-btn ${key===currentMode?'active':''}" onclick="setMode('${key}')">${val.label}</button>`
+  ).join('');
+}
+
+function setMode(m) {
+  currentMode = m;
+  lineup = new Array(LINEUP_MODES[m].slots.length).fill(null);
+  renderFormationSelector();
+  renderPitch();
+  updateLineupScore();
+}
+
+function renderPitch() {
+  const rows = document.getElementById('pitch-rows');
+  const slots = LINEUP_MODES[currentMode].slots;
+  const posLabel = { GK:'Goalkeeper', DEF:'Defender', MID:'Midfielder', FWD:'Attacker', EXTRA:'Extra (any)' };
+  const posEligible = { GK:['GK'], DEF:['DF'], MID:['MF'], FWD:['FW'], EXTRA:['GK','DF','MF','FW'] };
+
+  // Group into visual rows: GK row, DEF row(s), MID row(s), FWD row, EXTRA row
+  const rowGroups = {};
+  slots.forEach((pos, i) => {
+    if (!rowGroups[pos]) rowGroups[pos] = [];
+    rowGroups[pos].push(i);
+  });
+
+  const order = ['GK','DEF','MID','FWD','EXTRA'];
+  let html = '';
+  order.forEach(pos => {
+    if (!rowGroups[pos]) return;
+    html += `<div class="pitch-row">`;
+    rowGroups[pos].forEach(i => {
+      const player = lineup[i];
+      const scoreVal = player ? (analysisData[player.name]?.gwScore || player.score) : null;
+      html += `<div class="slot ${player?'filled':''}" onclick="openPlayerPicker(${i},'${posEligible[pos].join(',')}')">
+        <div class="slot-circle">${player ? player.name.split(' ').pop().substring(0,6) : pos}</div>
+        <div class="slot-name">${player ? player.name.split(' ').pop() : posLabel[pos]}</div>
+        ${player ? `<div class="slot-score">${scoreVal}</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  rows.innerHTML = html;
+}
+
+function openPlayerPicker(slotIdx, eligiblePosStr) {
+  const eligiblePos = eligiblePosStr.split(',');
+  const posSorare = { GK:'GK', DF:'DF', MF:'MF', FW:'FW' };
+  const eligible = PLAYERS.filter(p => eligiblePos.includes(p.pos))
+    .sort((a,b) => (analysisData[b.name]?.gwScore||b.score) - (analysisData[a.name]?.gwScore||a.score));
+
+  const existing = document.getElementById('player-picker');
+  if (existing) existing.remove();
+
+  const picker = document.createElement('div');
+  picker.id = 'player-picker';
+  picker.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;`;
+
+  const posColors = { GK:'var(--purple)', DF:'var(--green)', MF:'var(--gold)', FW:'var(--red)' };
+
+  picker.innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--gold);">SELECT PLAYER</div>
+        <button onclick="document.getElementById('player-picker').remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:24px;line-height:1;">×</button>
+      </div>
+      ${lineup[slotIdx] ? `<div onclick="clearSlot(${slotIdx});document.getElementById('player-picker').remove();"
+        style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--red);margin-bottom:12px;color:var(--red);font-size:13px;">
+        🗑 Remove current player
+      </div>` : ''}
+      ${eligible.map(p => {
+        const an = analysisData[p.name];
+        const gwS = an?.gwScore || p.score;
+        const startColor = an ? (an.startProb>=70?'var(--green)':an.startProb>=40?'var(--gold)':'var(--red)') : 'var(--text3)';
+        return `<div onclick="selectPlayer(${slotIdx},'${p.name}');document.getElementById('player-picker').remove();"
+          style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;transition:all 0.15s;"
+          onmouseover="this.style.background='var(--bg3)';this.style.borderColor='var(--border)'"
+          onmouseout="this.style.background='';this.style.borderColor='transparent'">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:11px;padding:1px 6px;border-radius:3px;background:rgba(255,255,255,0.05);color:${posColors[p.pos]||'var(--text2)'};">${p.pos}</span>
+              <span style="font-size:13px;font-weight:500;">${p.name}</span>
+              ${p.u23?'<span style="font-size:10px;color:var(--green);">U23</span>':''}
+            </div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px;">${p.club} · Age ${p.age} · ${p.country}${an?` · Start: <span style="color:${startColor}">${an.startProb}%</span>`:''}${an?` · <span style="color:${an.fixtureLevel==='easy'?'var(--green)':an.fixtureLevel==='hard'?'var(--red)':'var(--gold)'}">${an.fixtureLabel}</span>`:''}</div>
+          </div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);margin-left:12px;">${gwS}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  document.body.appendChild(picker);
+  picker.addEventListener('click', e => { if (e.target === picker) picker.remove(); });
+}
+
+function clearSlot(idx) {
+  lineup[idx] = null;
+  renderPitch();
+  updateLineupScore();
+}
+
+function selectPlayer(slotIdx, name) {
+  const player = PLAYERS.find(p => p.name === name);
+  lineup[slotIdx] = player;
+  renderPitch();
+  updateLineupScore();
+}
+
+function updateLineupScore() {
+  const all = lineup.filter(Boolean);
+
+  // Show deep dive bar if quick scan done and lineup has players
+  const deepBar = document.getElementById('deep-dive-bar');
+  if (Object.keys(analysisData).length > 0 && all.length > 0) {
+    deepBar.style.display = 'flex';
+    document.getElementById('lineup-count').textContent = `${all.length} selected`;
+    // Re-enable deep dive button for new lineup
+    const deepBtn = document.getElementById('btn-deep');
+    deepBtn.disabled = false;
+    if (!deepBtn.textContent.includes('RE-RUN')) deepBtn.innerHTML = `<span class="spinner" style="display:none;border-color:rgba(255,255,255,0.3);border-top-color:#fff;" id="deep-spinner"></span>🔍 DEEP DIVE LINEUP`;
+  }
+  if (!all.length) {
+    document.getElementById('lineup-score-val').textContent = '--';
+    document.getElementById('score-form').textContent = '--';
+    document.getElementById('score-fixture').textContent = '--';
+    document.getElementById('score-chem').textContent = '--';
+    return;
+  }
+  const scores = all.map(p => calcPhilouScore(p, analysisData[p.name], all));
+  const avg = Math.round(scores.reduce((s,v)=>s+v,0) / scores.length);
+  document.getElementById('lineup-score-val').textContent = avg;
+  document.getElementById('score-form').textContent = all.filter(p => (analysisData[p.name]?.startProb||0) >= 70).length + '/' + all.length;
+  document.getElementById('score-fixture').textContent = all.filter(p => analysisData[p.name]?.fixtureLevel === 'easy').length + '/' + all.length;
+  const clubs = all.map(p => p.club);
+  document.getElementById('score-chem').textContent = clubs.filter((c,i) => clubs.indexOf(c) !== i).length;
+}
+
+// ---- SUGGEST LINEUP ----
+function suggestLineup() {
+  const slots = LINEUP_MODES[currentMode].slots;
+  lineup = new Array(slots.length).fill(null);
+
+  const used = new Set();
+  const bestByPos = (positions) => {
+    return PLAYERS.filter(p => positions.includes(p.pos) && p.u23 && !used.has(p.name))
+      .sort((a,b) => calcPhilouScore(b, analysisData[b.name], lineup.filter(Boolean)) -
+                     calcPhilouScore(a, analysisData[a.name], lineup.filter(Boolean)))[0] || null;
+  };
+
+  // Fill fixed slots first (GK, DEF, MID, FWD), then EXTRA
+  slots.forEach((pos, i) => {
+    if (pos === 'EXTRA') return;
+    const posMap = { GK:['GK'], DEF:['DF'], MID:['MF'], FWD:['FW'] };
+    const p = bestByPos(posMap[pos]);
+    if (p) { lineup[i] = p; used.add(p.name); }
+  });
+
+  // Fill EXTRA with best remaining outfield player
+  const extraIdx = slots.indexOf('EXTRA');
+  if (extraIdx !== -1) {
+    const p = bestByPos(['DF','MF','FW']);
+    if (p) { lineup[extraIdx] = p; used.add(p.name); }
+  }
+
+  renderPitch();
+  updateLineupScore();
+  notify("✨ Best lineup suggested based on form & fixture data!");
+}
+
+// ---- UTILITY ----
+function notify(msg) {
+  const n = document.getElementById('notify');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
